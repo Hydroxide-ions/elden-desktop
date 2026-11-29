@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="app_bg">#FFF3F0EC</color>
+    <color name="page_bg">#FFF1F5F3</color>
+    <color name="mint">#FF6FCBAA</color>
+    <color name="mint_deep">#FF3E8E7E</color>
+    <color name="call_green">#FF34C759</color>
+    <color name="call_red">#FFFF3B30</color>
+    <color name="ink">#FF17231F</color>
+    <color name="ink_soft">#FF5D6B66</color>
+    <color name="card">#FFFFFFFF</color>
+    <color name="avatar">#FFD9E0DC</color>
+    <color name="call_bg">#FF0E1A17</color>
+</resources>

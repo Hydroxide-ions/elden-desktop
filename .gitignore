@@ -1,0 +1,16 @@
+# build output
+build/
+*.apk
+*.apk.idsig
+*.zip
+
+# signing material
+debug.keystore
+*.jks
+*.keystore
+
+# OS / editor
+.DS_Store
+.idea/
+*.iml
+.vscode/

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Elden Desktop</string>
+    <string name="channel_guard">运行守护</string>
+</resources>

@@ -4,10 +4,18 @@
 
 > 为 OPPO A3x（Android 15 / ColorOS 15）写成，其他 Android 11+ 手机理论上可用，未逐一验证。
 
-![首页](screenshots/01-home.png)
-![联系人](screenshots/02-contacts.png)
-![拨号](screenshots/03-dialer.png)
-![通话](screenshots/04-call.png)
+<p align="center">
+  <img src="screenshots/01-home.png" width="24%" alt="首页">
+  <img src="screenshots/02-contacts.png" width="24%" alt="联系人">
+  <img src="screenshots/03-dialer.png" width="24%" alt="拨号">
+  <img src="screenshots/05-incoming.png" width="24%" alt="来电">
+</p>
+<p align="center">
+  <img src="screenshots/04-detail.png" width="24%" alt="联系人详情">
+  <img src="screenshots/06-incall.png" width="24%" alt="通话中">
+  <img src="screenshots/07-settings.png" width="24%" alt="设置">
+  <img src="screenshots/08-apps.png" width="24%" alt="应用列表">
+</p>
 
 ## 这是什么
 
@@ -89,7 +97,7 @@ EldenDesktop/
 ├── build.sh                  构建脚本（纯 aapt2/javac/d8/apksigner）
 ├── install.sh                真机安装与授权
 ├── res/                      资源（壁纸、图标、颜色、主题）
-├── screenshots/              截图
+├── screenshots/              截图（8 张）
 └── src/com/elden/desktop/
     ├── HomeActivity          首页 + 联系人页 + 拨号盘
     ├── ContactDetailActivity 联系人详情

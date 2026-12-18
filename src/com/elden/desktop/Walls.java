@@ -9,13 +9,13 @@ final class Walls {
 
     static final int[] DARK = {
             R.drawable.wp_ios15_d, R.drawable.wp_ios16, R.drawable.wp_ios18_d,
-            R.drawable.wp_ios26_d, R.drawable.wp_ios27_d, R.drawable.wp_rb1, R.drawable.wp_rb2
+            R.drawable.wp_ios26_d, R.drawable.wp_ios27_d, R.drawable.wp_rb1, R.drawable.wp_rb2, R.drawable.wp_duo_d
     };
     static final int[] LIGHT = {
             R.drawable.wp_ios15_l, R.drawable.wp_ios16, R.drawable.wp_ios18_l,
-            R.drawable.wp_ios26_l, R.drawable.wp_ios27_l, R.drawable.wp_rb1, R.drawable.wp_rb2
+            R.drawable.wp_ios26_l, R.drawable.wp_ios27_l, R.drawable.wp_rb1, R.drawable.wp_rb2, R.drawable.wp_duo_l
     };
-    static final String[] NAMES = {"iOS 15", "iOS 16", "iOS 18", "iOS 26", "iOS 27", "彩虹 1", "彩虹 2"};
+    static final String[] NAMES = {"iOS 15", "iOS 16", "iOS 18", "iOS 26", "iOS 27", "彩虹 1", "彩虹 2", "iPhone Duo"};
 
     private Walls() {
     }

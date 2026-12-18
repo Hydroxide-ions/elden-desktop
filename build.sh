@@ -28,8 +28,8 @@ echo "== link resources =="
   --java "$OUT/gen" \
   --min-sdk-version 29 \
   --target-sdk-version 35 \
-  --version-code 11 \
-  --version-name 1.1
+  --version-code 12 \
+  --version-name 1.2
 
 # Keep a copy of the generated R.java under ide-gen/ so Android Studio can resolve R.* in the editor.
 if [ -d ide-gen ]; then

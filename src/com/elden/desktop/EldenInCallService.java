@@ -11,6 +11,7 @@ import android.content.IntentFilter;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.telecom.Call;
 import android.telecom.CallAudioState;
 import android.telecom.InCallService;
@@ -26,6 +27,43 @@ public class EldenInCallService extends InCallService {
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private BroadcastReceiver screenReceiver;
+    private long screenOffSince = 0;
+
+    /**
+     * The only automatic hang-up that is left: the screen going black during a call (power
+     * button).  It is polled because ColorOS freezes broadcast receivers while the screen is
+     * off, so ACTION_SCREEN_OFF alone arrives too late.
+     */
+    private final Runnable screenWatch = new Runnable() {
+        @Override public void run() {
+            try {
+                Call call = CallBus.get();
+                if (call == null) {
+                    screenOffSince = 0;
+                    return;
+                }
+                int st = call.getState();
+                boolean talking = st == Call.STATE_ACTIVE || st == Call.STATE_DIALING;
+                if (talking && Prefs.screenHangup(EldenInCallService.this)) {
+                    PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                    if (pm != null && !pm.isInteractive()) {
+                        if (screenOffSince == 0) screenOffSince = SystemClock.elapsedRealtime();
+                        if (SystemClock.elapsedRealtime() - screenOffSince >= 1200) {
+                            screenOffSince = 0;
+                            android.util.Log.i("EldenWatch", "screen off during call, hanging up");
+                            call.disconnect();
+                        }
+                    } else {
+                        screenOffSince = 0;
+                    }
+                } else {
+                    screenOffSince = 0;
+                }
+            } catch (Throwable ignored) {
+            }
+            if (CallBus.get() != null) ui.postDelayed(this, 400);
+        }
+    };
 
     @Override
     public void onCreate() {
@@ -54,6 +92,7 @@ public class EldenInCallService extends InCallService {
 
     @Override
     public void onDestroy() {
+        ui.removeCallbacksAndMessages(null);
         super.onDestroy();
         if (instance == this) instance = null;
         try {
@@ -93,6 +132,8 @@ public class EldenInCallService extends InCallService {
     public void onCallAdded(Call call) {
         super.onCallAdded(call);
         CallBus.set(call);
+        ui.removeCallbacks(screenWatch);
+        ui.postDelayed(screenWatch, 200);
         showCallUi();
     }
 
@@ -102,9 +143,10 @@ public class EldenInCallService extends InCallService {
         if (CallBus.get() == call) {
             CallBus.clear();
         }
-        CallWatch.stop();
         try {
             if (getCalls() == null || getCalls().isEmpty()) {
+                ui.removeCallbacks(screenWatch);
+                screenOffSince = 0;
                 BalanceQuery.afterCall(this);
             }
         } catch (Throwable ignored) {

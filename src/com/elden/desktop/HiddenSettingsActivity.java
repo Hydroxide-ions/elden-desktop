@@ -102,11 +102,6 @@ public class HiddenSettingsActivity extends Activity {
         }
     }
 
-    private String maxCallSubtitle() {
-        int m = Prefs.maxCallMinutes(this);
-        return m == 0 ? "不限制" : "超过 " + m + " 分钟自动挂断";
-    }
-
     private void buildRows() {
         list.removeAllViews();
         final int count = Prefs.contacts(this).size();
@@ -279,32 +274,6 @@ public class HiddenSettingsActivity extends Activity {
                     }
                 });
 
-        boolean silence = Prefs.silenceHangup(this);
-        int sec = Prefs.silenceSeconds(this);
-        row("静音自动挂断", silence ? "通话静音 " + sec + " 秒后直接挂断（电源键熄屏也会挂断）" : "已关闭 · 点此开启",
-                new View.OnClickListener() {
-                    @Override public void onClick(View v) {
-                        final String[] items = {"静音 30 秒", "静音 60 秒", "静音 90 秒",
-                                Prefs.silenceHangup(HiddenSettingsActivity.this) ? "关闭此功能" : "开启此功能"};
-                        new AlertDialog.Builder(HiddenSettingsActivity.this)
-                                .setTitle("静音自动挂断")
-                                .setItems(items, new android.content.DialogInterface.OnClickListener() {
-                                    @Override public void onClick(android.content.DialogInterface d, int which) {
-                                        if (which == 3) {
-                                            Prefs.setSilenceHangup(HiddenSettingsActivity.this,
-                                                    !Prefs.silenceHangup(HiddenSettingsActivity.this));
-                                        } else {
-                                            int[] secs = {5, 30, 60, 90};
-                                            Prefs.setSilenceSeconds(HiddenSettingsActivity.this, secs[which]);
-                                            Prefs.setSilenceHangup(HiddenSettingsActivity.this, true);
-                                        }
-                                        buildRows();
-                                    }
-                                })
-                                .show();
-                    }
-                });
-
         boolean screen = Prefs.screenHangup(this);
         row("电源键挂断", screen ? "通话中按电源键熄屏 = 直接挂断" : "已关闭 · 点此开启",
                 new View.OnClickListener() {
@@ -316,22 +285,16 @@ public class HiddenSettingsActivity extends Activity {
                 });
 
         boolean phone = isDefaultDialer();
-        row("最长通话", maxCallSubtitle(), new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                final int[] mins = {0, 30, 60, 120};
-                String[] names = {"不限制", "30 分钟", "60 分钟", "120 分钟"};
-                new AlertDialog.Builder(HiddenSettingsActivity.this)
-                        .setTitle("超过这个时长自动挂断")
-                        .setItems(names, new DialogInterface.OnClickListener() {
-                            @Override public void onClick(DialogInterface d, int which) {
-                                Prefs.setMaxCallMinutes(HiddenSettingsActivity.this, mins[which]);
-                                buildRows();
-                            }
-                        })
-                        .setNegativeButton("取消", null)
-                        .show();
-            }
-        });
+        boolean voice = Prefs.voiceOn(this);
+        row("语音播报", voice ? "已开启 · 点哪儿念哪儿" : "已关闭 · 点此开启",
+                new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        boolean on = !Prefs.voiceOn(HiddenSettingsActivity.this);
+                        Prefs.setVoiceOn(HiddenSettingsActivity.this, on);
+                        buildRows();
+                        if (on) Say.say(HiddenSettingsActivity.this, "语音播报已开启");
+                    }
+                });
 
         row("夜间不播报", Prefs.quietEnabled(this)
                         ? "22:30 - 06:00 之间不播报（点此关闭）"

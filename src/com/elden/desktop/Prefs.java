@@ -177,6 +177,14 @@ final class Prefs {
     }
 
     /** Spoken feedback: quiet window defaults to 22:30 - 06:00. */
+    static boolean voiceOn(Context c) {
+        return sp(c).getBoolean("voiceon", true);
+    }
+
+    static void setVoiceOn(Context c, boolean on) {
+        sp(c).edit().putBoolean("voiceon", on).apply();
+    }
+
     static boolean quietEnabled(Context c) {
         return sp(c).getBoolean("quiet", true);
     }
@@ -291,30 +299,6 @@ final class Prefs {
 
     static void setScreenHangup(Context c, boolean on) {
         sp(c).edit().putBoolean("screenhangup", on).apply();
-    }
-
-    static boolean silenceHangup(Context c) {
-        return sp(c).getBoolean("silence", true);
-    }
-
-    static void setSilenceHangup(Context c, boolean on) {
-        sp(c).edit().putBoolean("silence", on).apply();
-    }
-
-    static int maxCallMinutes(Context c) {
-        return sp(c).getInt("maxcall", 0);
-    }
-
-    static void setMaxCallMinutes(Context c, int v) {
-        sp(c).edit().putInt("maxcall", v).apply();
-    }
-
-    static int silenceSeconds(Context c) {
-        return sp(c).getInt("silencesec", 30);
-    }
-
-    static void setSilenceSeconds(Context c, int v) {
-        sp(c).edit().putInt("silencesec", v).apply();
     }
 
     static String weatherCache(Context c) {

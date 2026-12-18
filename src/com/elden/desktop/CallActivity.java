@@ -62,6 +62,9 @@ public class CallActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().setDecorFitsSystemWindows(false);
+        // Keep the screen on during a call.  Without this the 30 s screen timeout turns the
+        // display off and the power-button hang-up logic mistakes it for a power press.
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         Theme.resolve(this);
         final FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.call_bg));
@@ -256,7 +259,6 @@ public class CallActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        CallWatch.stop();
         ui.removeCallbacksAndMessages(null);
     }
 
@@ -322,13 +324,10 @@ public class CallActivity extends Activity {
             }
             long s = (System.currentTimeMillis() - activeSince) / 1000;
             statusView.setText(String.format("%02d:%02d", s / 60, s % 60));
-            CallWatch.start(this, call);
         } else if (state == Call.STATE_HOLDING) {
             statusView.setText("通话保持中");
-            CallWatch.stop();
         } else {
             statusView.setText("");
-            CallWatch.stop();
         }
 
         if (speakerButton != null) paintSpeaker();
@@ -369,7 +368,7 @@ public class CallActivity extends Activity {
     private void hangUp() {
         Call call = CallBus.get();
         if (call == null) {
-            finish();
+            endAndHome();
             return;
         }
         try {
@@ -377,7 +376,7 @@ public class CallActivity extends Activity {
             else call.disconnect();
         } catch (Throwable ignored) {
         }
-        finish();
+        endAndHome();
     }
 
     @Override

@@ -24,7 +24,6 @@ $ADB shell pm grant $PKG android.permission.ANSWER_PHONE_CALLS 2>/dev/null
 $ADB shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null
 $ADB shell pm grant $PKG android.permission.SEND_SMS 2>/dev/null
 $ADB shell pm grant $PKG android.permission.RECEIVE_SMS 2>/dev/null
-$ADB shell pm grant $PKG android.permission.RECORD_AUDIO 2>/dev/null
 
 echo "== 3/6 设为默认桌面 =="
 $ADB shell cmd package set-home-activity $PKG/.HomeActivity

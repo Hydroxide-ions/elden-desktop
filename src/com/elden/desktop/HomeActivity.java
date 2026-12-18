@@ -1448,8 +1448,7 @@ public class HomeActivity extends Activity {
     private void ensurePermissions() {
         String[] want = {Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE,
                 Manifest.permission.READ_PHONE_STATE, Manifest.permission.ANSWER_PHONE_CALLS,
-                Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS,
-                Manifest.permission.RECORD_AUDIO};
+                Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS};
         List<String> need = new ArrayList<>();
         for (String p : want) {
             if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) need.add(p);

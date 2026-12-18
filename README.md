@@ -89,6 +89,17 @@ export ANDROID_HOME=$HOME/Library/Android/sdk   # 或你的 SDK 路径
 
 需要：JDK 17、Android SDK Build-Tools 36、Platform 36。
 
+### 用 Android Studio 看代码
+
+本项目不带 Gradle，Android Studio 只用来**看/改 Java 源码**（不点 Gradle Sync，也不用它的 Build）：
+
+1. `File → Open`，选 `EldenDesktop` 文件夹（不要用 `New Project`）。
+2. `Project Structure → Project → SDK` 选 JDK 17；`Modules → Dependencies` 加一个 `JARs or directories`：`$ANDROID_HOME/platforms/android-36/android.jar`。
+3. 右键 `src` 和 `ide-gen` → `Mark Directory as → Sources Root`。`build.sh` 每次构建会把生成的 `R.java` 复制进 `ide-gen/`，这样编辑器里 `R.string.*` 之类也能解析。
+4. 右上角运行配置里有 `Build APK`（等于 `./build.sh`）和 `Install to phone`（等于 `./install.sh`）。
+
+`ide-gen/`、`build/`、`screenshots/` 可以在 `Project` 面板里 `Exclude` 掉减少干扰。
+
 ## 目录结构
 
 ```

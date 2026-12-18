@@ -31,6 +31,12 @@ echo "== link resources =="
   --version-code 10 \
   --version-name 1.0
 
+# Keep a copy of the generated R.java under ide-gen/ so Android Studio can resolve R.* in the editor.
+if [ -d ide-gen ]; then
+  mkdir -p ide-gen/com/elden/desktop
+  cp "$OUT/gen/com/elden/desktop/R.java" ide-gen/com/elden/desktop/R.java
+fi
+
 echo "== compile java =="
 find src "$OUT/gen" -name '*.java' > "$OUT/sources.txt"
 javac -encoding UTF-8 -nowarn -source 8 -target 8 -bootclasspath "$AJ" \

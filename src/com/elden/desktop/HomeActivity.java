@@ -311,6 +311,9 @@ public class HomeActivity extends Activity {
         metrics.addView(gap2, new LinearLayout.LayoutParams(Ui.dp(this, 6), 1));
 
         metrics.addView(billCard(), new LinearLayout.LayoutParams(0, -2, 1f));
+        // The 2-col weather block leaves more blank on the left than the 1-col bill block
+        // does on the right, so the whole row reads as right-shifted. Nudge it back to centre.
+        metrics.setTranslationX(-Ui.dp(this, 15));
 
         refreshBill();
 

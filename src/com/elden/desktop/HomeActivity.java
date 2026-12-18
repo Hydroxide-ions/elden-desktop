@@ -268,8 +268,11 @@ public class HomeActivity extends Activity {
         });
 
         // iOS lock-screen style: the date (with lunar) sits above a centred clock.
-        dateView = Ui.tv(this, "", 20, colorInk, false);
+        dateView = Ui.tv(this, "", 28, colorInk, true);
         dateView.setGravity(Gravity.CENTER);
+        dateView.setSingleLine(true);
+        dateView.setAutoSizeTextTypeUniformWithConfiguration(Ui.dp(this, 20), Ui.dp(this, 28), 1,
+                TypedValue.COMPLEX_UNIT_PX);
         Theme.setShadow(dateView, 9, 1, 0x66000000);
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-1, -2);
         dlp.topMargin = Ui.dp(this, 26);
@@ -293,21 +296,21 @@ public class HomeActivity extends Activity {
         // Four equal columns: weather (2), battery (1), balance (1).
         LinearLayout metrics = new LinearLayout(this);
         metrics.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(-1, Ui.dp(this, 138));
-        mlp.topMargin = Ui.dp(this, 22);
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(-1, -2);
+        mlp.topMargin = Ui.dp(this, 20);
         homeInfo.addView(metrics, mlp);
 
-        metrics.addView(weatherCard(), new LinearLayout.LayoutParams(0, -1, 2f));
+        metrics.addView(weatherCard(), new LinearLayout.LayoutParams(0, -2, 2f));
 
         View gap1 = new View(this);
         metrics.addView(gap1, new LinearLayout.LayoutParams(Ui.dp(this, 6), 1));
 
-        metrics.addView(batteryCard(), new LinearLayout.LayoutParams(0, -1, 1f));
+        metrics.addView(batteryCard(), new LinearLayout.LayoutParams(0, -2, 1f));
 
         View gap2 = new View(this);
         metrics.addView(gap2, new LinearLayout.LayoutParams(Ui.dp(this, 6), 1));
 
-        metrics.addView(billCard(), new LinearLayout.LayoutParams(0, -1, 1f));
+        metrics.addView(billCard(), new LinearLayout.LayoutParams(0, -2, 1f));
 
         refreshBill();
 
@@ -329,27 +332,33 @@ public class HomeActivity extends Activity {
     private LinearLayout metricCard() {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setGravity(Gravity.CENTER_VERTICAL);
-        c.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
-        Glass.apply(c, 22, Theme.glassTint());
+        c.setGravity(Gravity.CENTER_HORIZONTAL);
         return c;
     }
 
     private View weatherCard() {
         LinearLayout c = metricCard();
-        weatherCity = Ui.tv(this, "汉中 · 汉台", 14, colorSoft, false);
+
+        weatherCity = Ui.tv(this, "汉中 · 汉台", 19, colorSoft, true);
+        weatherCity.setGravity(Gravity.CENTER_HORIZONTAL);
         weatherCity.setSingleLine(true);
         weatherCity.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        Theme.lightShadow(weatherCity, 7, 1, 0x66000000);
         c.addView(weatherCity, new LinearLayout.LayoutParams(-1, -2));
 
-        weatherBig = Ui.tv(this, "--°", 30, colorInk, true);
+        weatherBig = Ui.tv(this, "--°", 28, colorInk, true);
+        weatherBig.setGravity(Gravity.CENTER_HORIZONTAL);
         weatherBig.setSingleLine(true);
+        weatherBig.setEllipsize(android.text.TextUtils.TruncateAt.END);
         Theme.setShadow(weatherBig, 8, 1, 0x66000000);
         LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(-1, -2);
         wlp.topMargin = Ui.dp(this, 2);
         c.addView(weatherBig, wlp);
 
-        weatherSub = Ui.tv(this, "", 14, colorSoft, false);
+        weatherSub = Ui.tv(this, "", 17, colorSoft, false);
+        weatherSub.setGravity(Gravity.CENTER_HORIZONTAL);
+        weatherSub.setSingleLine(true);
+        weatherSub.setEllipsize(android.text.TextUtils.TruncateAt.END);
         Theme.setShadow(weatherSub, 6, 1, 0x55000000);
         c.addView(weatherSub, new LinearLayout.LayoutParams(-1, -2));
         return c;
@@ -357,39 +366,45 @@ public class HomeActivity extends Activity {
 
     private View batteryCard() {
         LinearLayout c = metricCard();
-        c.setGravity(Gravity.CENTER_HORIZONTAL);
-        TextView label = Ui.tv(this, "电量", 14, colorSoft, false);
+
+        TextView label = Ui.tv(this, "电量", 19, colorSoft, true);
         label.setGravity(Gravity.CENTER_HORIZONTAL);
+        Theme.lightShadow(label, 7, 1, 0x66000000);
         c.addView(label, new LinearLayout.LayoutParams(-1, -2));
 
-        batteryView = Ui.tv(this, "--%", 24, colorInk, true);
+        batteryView = Ui.tv(this, "--%", 28, colorInk, true);
         batteryView.setGravity(Gravity.CENTER_HORIZONTAL);
         batteryView.setSingleLine(true);
         Theme.setShadow(batteryView, 7, 1, 0x66000000);
         c.addView(batteryView, new LinearLayout.LayoutParams(-1, -2));
 
-        batterySub = Ui.tv(this, "", 13, colorSoft, false);
+        batterySub = Ui.tv(this, "", 17, colorSoft, false);
         batterySub.setGravity(Gravity.CENTER_HORIZONTAL);
+        batterySub.setSingleLine(true);
+        Theme.lightShadow(batterySub, 6, 1, 0x55000000);
         c.addView(batterySub, new LinearLayout.LayoutParams(-1, -2));
         return c;
     }
 
     private View billCard() {
         LinearLayout c = metricCard();
-        c.setGravity(Gravity.CENTER_HORIZONTAL);
-        billLabel = Ui.tv(this, "话费余额", 14, colorSoft, false);
+
+        billLabel = Ui.tv(this, "话费余额", 19, colorSoft, true);
         billLabel.setGravity(Gravity.CENTER_HORIZONTAL);
         billLabel.setSingleLine(true);
         billLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        Theme.lightShadow(billLabel, 7, 1, 0x66000000);
         c.addView(billLabel, new LinearLayout.LayoutParams(-1, -2));
 
-        billView = Ui.tv(this, "—", 21, colorInk, true);
+        billView = Ui.tv(this, "—", 28, colorInk, true);
         billView.setGravity(Gravity.CENTER_HORIZONTAL);
         billView.setSingleLine(true);
+        billView.setAutoSizeTextTypeUniformWithConfiguration(Ui.dp(this, 20), Ui.dp(this, 28), 1,
+                TypedValue.COMPLEX_UNIT_PX);
         Theme.setShadow(billView, 7, 1, 0x66000000);
         c.addView(billView, new LinearLayout.LayoutParams(-1, -2));
 
-        billSub = Ui.tv(this, "", 13, colorSoft, false);
+        billSub = Ui.tv(this, "", 17, colorSoft, false);
         billSub.setGravity(Gravity.CENTER_HORIZONTAL);
         billSub.setSingleLine(true);
         billSub.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -1476,12 +1491,10 @@ public class HomeActivity extends Activity {
         if (billLabel != null) billLabel.setText(label);
         if (num.isEmpty()) {
             billView.setText("—");
-            billView.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(this, 22));
         } else {
             android.text.SpannableString span = new android.text.SpannableString(num + "元");
             span.setSpan(new android.text.style.RelativeSizeSpan(0.58f), num.length(), num.length() + 1, 0);
             billView.setText(span);
-            billView.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(this, num.length() > 5 ? 17 : 21));
         }
         if (billSub != null) {
             if (showNote) {
@@ -1566,7 +1579,7 @@ public class HomeActivity extends Activity {
         }
         weatherCity.setText(city.isEmpty() ? "天气" : city);
         weatherBig.setText(big.isEmpty() ? "--°" : big);
-        weatherSub.setText(line2 == null ? "" : line2.replace("  ", "\n").trim());
+        weatherSub.setText(line2 == null ? "" : line2.trim().replaceAll("\\s+", " "));
     }
 
     private void checkLauncher() {

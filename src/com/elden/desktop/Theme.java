@@ -74,12 +74,12 @@ final class Theme {
 
     /** Cards / dock: translucent white. */
     static int glassTint() {
-        return dark ? 0x40FFFFFF : 0x73FFFFFF;
+        return dark ? 0x40FFFFFF : 0x40000000;
     }
 
     /** Bigger surfaces (dialer sheet, detail sheet, buttons): a bit more opaque. */
     static int glassTintStrong() {
-        return dark ? 0x73FFFFFF : 0x85FFFFFF;
+        return dark ? 0x73FFFFFF : 0x59000000;
     }
 
     static int glassBorder() {
@@ -88,12 +88,12 @@ final class Theme {
 
     /** Solid fallback if the blurred bitmap cannot be built. */
     static int cardFallback() {
-        return dark ? 0x2E000000 : 0x40FFFFFF;
+        return dark ? 0x2E000000 : 0x40000000;
     }
 
     /** Avatar circle tint: the light theme needs a bit more body behind white initials. */
     static int avatarTint() {
-        return dark ? 0x26FFFFFF : 0x3DFFFFFF;
+        return dark ? 0x26FFFFFF : 0x33000000;
     }
 
     /** Text shadow colour: heavier in light mode only; dark mode is left exactly as designed. */
@@ -132,6 +132,12 @@ final class Theme {
         return dark ? 0x73FFFFFF : 0x33000000;
     }
 
+    /** Light mode only: a soft shadow for text that has no dark panel behind it. */
+    static void lightShadow(TextView tv, float radiusDp, float dyDp, int base) {
+        if (dark) return;
+        setShadow(tv, radiusDp, dyDp, base);
+    }
+
     /** Light mode only: a soft shadow under page titles that sit on the translucent panel. */
     static void titleShadow(TextView tv) {
         if (dark) return;
@@ -148,7 +154,7 @@ final class Theme {
     }
 
     static int avatarBg() {
-        return dark ? 0x2EFFFFFF : 0xFFD9E0DC;
+        return dark ? 0x2EFFFFFF : 0x33000000;
     }
 
     static int avatarInk() {

@@ -79,7 +79,7 @@ public class ContactDetailActivity extends Activity {
         col.addView(header, new LinearLayout.LayoutParams(-1, Ui.dp(this, 64)));
 
         FrameLayout back = new FrameLayout(this);
-        Glass.apply(back, 20, Theme.glassTintStrong());
+        Glass.apply(back, 20, Theme.backTint());
         ImageView arrow = new ImageView(this);
         arrow.setImageResource(R.drawable.ic_arrow_back);
         arrow.setColorFilter(Theme.pageInk());

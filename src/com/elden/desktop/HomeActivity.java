@@ -54,11 +54,14 @@ public class HomeActivity extends Activity {
     private LinearLayout homeCol;
     private LinearLayout homeInfo;
     private TextView dateView;
-    private TextView weatherLine;
+    private TextView weatherCity;
+    private TextView weatherBig;
     private TextView weatherSub;
     private TextView batteryView;
+    private TextView batterySub;
+    private TextView billLabel;
     private TextView billView;
-    private TextView billNoteView;
+    private TextView billSub;
     private Handler billNoteHandler;
     private TextView banner;
     private TextView dialNumber;
@@ -77,6 +80,12 @@ public class HomeActivity extends Activity {
     private boolean contactsLoaded = false;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
+    private final Runnable dateTick = new Runnable() {
+        @Override public void run() {
+            updateDate();
+            ui.postDelayed(this, 60_000L);
+        }
+    };
     private BroadcastReceiver batteryRx;
     private float downX;
     private float downY;
@@ -183,6 +192,11 @@ public class HomeActivity extends Activity {
             dialerCol.setPadding(Ui.dp(this, 20), Ui.dp(this, 16), Ui.dp(this, 20),
                     insetBottom + Ui.dp(this, 18));
         }
+        if (homeBar != null) {
+            FrameLayout.LayoutParams hlp = (FrameLayout.LayoutParams) homeBar.getLayoutParams();
+            hlp.bottomMargin = insetBottom + Ui.dp(this, 10);
+            homeBar.setLayoutParams(hlp);
+        }
     }
 
     /** Dark status bar icons on light pages, white ones over the wallpaper. */
@@ -230,12 +244,13 @@ public class HomeActivity extends Activity {
         homeCol = new LinearLayout(this);
         homeCol.setOrientation(LinearLayout.VERTICAL);
         FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(-1, -1);
-        clp.leftMargin = Ui.dp(this, 26);
-        clp.rightMargin = Ui.dp(this, 26);
+        clp.leftMargin = Ui.dp(this, 18);
+        clp.rightMargin = Ui.dp(this, 18);
         homePage.addView(homeCol, clp);
 
         homeInfo = new LinearLayout(this);
         homeInfo.setOrientation(LinearLayout.VERTICAL);
+        homeInfo.setGravity(Gravity.CENTER_HORIZONTAL);
         homeCol.addView(homeInfo, new LinearLayout.LayoutParams(-1, -2));
 
         banner = Ui.tv(this, "", 21, Color.WHITE, true);
@@ -252,73 +267,186 @@ public class HomeActivity extends Activity {
             }
         });
 
-        TextClock clock = new TextClock(this);
-        clock.setFormat24Hour("HH:mm");
-        clock.setFormat12Hour("HH:mm");
-        clock.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 86);
-        clock.setTextColor(colorInk);
-        shadow(clock);
-        clock.setTypeface(Typeface.DEFAULT_BOLD);
-        clock.setIncludeFontPadding(false);
-        clock.setShadowLayer(Ui.dp(this, 10), 0, Ui.dp(this, 2), 0x66000000);
-        homeInfo.addView(clock, new LinearLayout.LayoutParams(-2, -2));
-        attachHiddenTap(clock);
-
-        dateView = Ui.tv(this, "", 28, colorInk, false);
-        shadow(dateView);
-        dateView.setShadowLayer(Ui.dp(this, 8), 0, Ui.dp(this, 1), 0x55000000);
-        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-2, -2);
-        dlp.topMargin = Ui.dp(this, 10);
+        // iOS lock-screen style: the date (with lunar) sits above a centred clock.
+        dateView = Ui.tv(this, "", 20, colorInk, false);
+        dateView.setGravity(Gravity.CENTER);
+        Theme.setShadow(dateView, 9, 1, 0x66000000);
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-1, -2);
+        dlp.topMargin = Ui.dp(this, 26);
         homeInfo.addView(dateView, dlp);
         attachHiddenTap(dateView);
 
-        weatherLine = Ui.tv(this, "汉中 · 汉台   --", 26, colorInk, false);
-        shadow(weatherLine);
-        weatherLine.setShadowLayer(Ui.dp(this, 8), 0, Ui.dp(this, 1), 0x55000000);
-        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(-2, -2);
-        wlp.topMargin = Ui.dp(this, 22);
-        homeInfo.addView(weatherLine, wlp);
+        TextClock clock = new TextClock(this);
+        clock.setFormat24Hour("HH:mm");
+        clock.setFormat12Hour("HH:mm");
+        clock.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(this, 116));
+        clock.setTextColor(colorInk);
+        clock.setGravity(Gravity.CENTER);
+        clock.setIncludeFontPadding(false);
+        clock.setTypeface(Typeface.DEFAULT_BOLD);
+        Theme.setShadow(clock, 13, 2, 0x66000000);
+        LinearLayout.LayoutParams clkLp = new LinearLayout.LayoutParams(-1, -2);
+        clkLp.topMargin = Ui.dp(this, 2);
+        homeInfo.addView(clock, clkLp);
+        attachHiddenTap(clock);
 
-        LinearLayout info = new LinearLayout(this);
-        info.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(-1, -2);
-        ilp.topMargin = Ui.dp(this, 8);
-        homeInfo.addView(info, ilp);
+        // Four equal columns: weather (2), battery (1), balance (1).
+        LinearLayout metrics = new LinearLayout(this);
+        metrics.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(-1, Ui.dp(this, 138));
+        mlp.topMargin = Ui.dp(this, 22);
+        homeInfo.addView(metrics, mlp);
 
-        weatherSub = Ui.tv(this, "", 21, 0xCCFFFFFF, false);
-        weatherSub.setShadowLayer(Ui.dp(this, 6), 0, Ui.dp(this, 1), 0x44000000);
-        info.addView(weatherSub, new LinearLayout.LayoutParams(0, -2, 1f));
+        metrics.addView(weatherCard(), new LinearLayout.LayoutParams(0, -1, 2f));
 
-        batteryView = Ui.tv(this, "", 18, 0xCCFFFFFF, false);
-        batteryView.setShadowLayer(Ui.dp(this, 6), 0, Ui.dp(this, 1), 0x44000000);
-        batteryView.setGravity(Gravity.END);
-        info.addView(batteryView, new LinearLayout.LayoutParams(-2, -2));
+        View gap1 = new View(this);
+        metrics.addView(gap1, new LinearLayout.LayoutParams(Ui.dp(this, 6), 1));
 
-        billNoteView = Ui.tv(this, "", 20, 0xE6FFFFFF, false);
-        billNoteView.setSingleLine(true);
-        billNoteView.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        billNoteView.setShadowLayer(Ui.dp(this, 7), 0, Ui.dp(this, 1), 0x66000000);
-        billNoteView.setVisibility(View.GONE);
-        billView = Ui.tv(this, "", 24, colorInk, true);
-        shadow(billView);
-        billView.setShadowLayer(Ui.dp(this, 8), 0, Ui.dp(this, 1), 0x55000000);
-        LinearLayout.LayoutParams billLp = new LinearLayout.LayoutParams(-1, -2);
-        billLp.topMargin = Ui.dp(this, 10);
-        homeInfo.addView(billView, billLp);
+        metrics.addView(batteryCard(), new LinearLayout.LayoutParams(0, -1, 1f));
+
+        View gap2 = new View(this);
+        metrics.addView(gap2, new LinearLayout.LayoutParams(Ui.dp(this, 6), 1));
+
+        metrics.addView(billCard(), new LinearLayout.LayoutParams(0, -1, 1f));
+
         refreshBill();
 
         View space = new View(this);
         homeCol.addView(space, new LinearLayout.LayoutParams(1, 0, 1f));
 
         buildDock();
+        buildHomeBar();
+
+        dockCard.setAlpha(0f);
+        dockCard.setTranslationY(Ui.dp(this, 400));
+        dockCard.post(new Runnable() {
+            @Override public void run() {
+                if (!dockShown) setDockShown(false, false);
+            }
+        });
     }
 
-    private void shadow(TextView tv) {
-        if (tv == null) return;
-        tv.setShadowLayer(Ui.dp(this, 9), 0, Ui.dp(this, 2), 0x8C000000);
+    private LinearLayout metricCard() {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setGravity(Gravity.CENTER_VERTICAL);
+        c.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
+        Glass.apply(c, 22, Theme.glassTint());
+        return c;
+    }
+
+    private View weatherCard() {
+        LinearLayout c = metricCard();
+        weatherCity = Ui.tv(this, "汉中 · 汉台", 14, colorSoft, false);
+        weatherCity.setSingleLine(true);
+        weatherCity.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        c.addView(weatherCity, new LinearLayout.LayoutParams(-1, -2));
+
+        weatherBig = Ui.tv(this, "--°", 30, colorInk, true);
+        weatherBig.setSingleLine(true);
+        Theme.setShadow(weatherBig, 8, 1, 0x66000000);
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(-1, -2);
+        wlp.topMargin = Ui.dp(this, 2);
+        c.addView(weatherBig, wlp);
+
+        weatherSub = Ui.tv(this, "", 14, colorSoft, false);
+        Theme.setShadow(weatherSub, 6, 1, 0x55000000);
+        c.addView(weatherSub, new LinearLayout.LayoutParams(-1, -2));
+        return c;
+    }
+
+    private View batteryCard() {
+        LinearLayout c = metricCard();
+        c.setGravity(Gravity.CENTER_HORIZONTAL);
+        TextView label = Ui.tv(this, "电量", 14, colorSoft, false);
+        label.setGravity(Gravity.CENTER_HORIZONTAL);
+        c.addView(label, new LinearLayout.LayoutParams(-1, -2));
+
+        batteryView = Ui.tv(this, "--%", 24, colorInk, true);
+        batteryView.setGravity(Gravity.CENTER_HORIZONTAL);
+        batteryView.setSingleLine(true);
+        Theme.setShadow(batteryView, 7, 1, 0x66000000);
+        c.addView(batteryView, new LinearLayout.LayoutParams(-1, -2));
+
+        batterySub = Ui.tv(this, "", 13, colorSoft, false);
+        batterySub.setGravity(Gravity.CENTER_HORIZONTAL);
+        c.addView(batterySub, new LinearLayout.LayoutParams(-1, -2));
+        return c;
+    }
+
+    private View billCard() {
+        LinearLayout c = metricCard();
+        c.setGravity(Gravity.CENTER_HORIZONTAL);
+        billLabel = Ui.tv(this, "话费余额", 14, colorSoft, false);
+        billLabel.setGravity(Gravity.CENTER_HORIZONTAL);
+        billLabel.setSingleLine(true);
+        billLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        c.addView(billLabel, new LinearLayout.LayoutParams(-1, -2));
+
+        billView = Ui.tv(this, "—", 21, colorInk, true);
+        billView.setGravity(Gravity.CENTER_HORIZONTAL);
+        billView.setSingleLine(true);
+        Theme.setShadow(billView, 7, 1, 0x66000000);
+        c.addView(billView, new LinearLayout.LayoutParams(-1, -2));
+
+        billSub = Ui.tv(this, "", 13, colorSoft, false);
+        billSub.setGravity(Gravity.CENTER_HORIZONTAL);
+        billSub.setSingleLine(true);
+        billSub.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        billSub.setVisibility(View.GONE);
+        c.addView(billSub, new LinearLayout.LayoutParams(-1, -2));
+        return c;
+    }
+
+    private View homeBar;
+
+    private void buildHomeBar() {
+        if (homeBar != null) return;
+        View bar = new View(this);
+        bar.setBackground(Ui.shape(this, 0xD9FFFFFF, 2.5f));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Ui.dp(this, 112), Ui.dp(this, 5),
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        lp.bottomMargin = Ui.dp(this, 10) + insetBottom;
+        homePage.addView(bar, lp);
+        homeBar = bar;
+    }
+
+    private void setDockShown(boolean show, boolean animate) {
+        if (dockCard == null) return;
+        dockShown = show;
+        float hidden = Math.max(dockCard.getHeight(), Ui.dp(this, 100)) + Ui.dp(this, 26);
+        dockCard.animate().cancel();
+        if (homeBar != null) homeBar.animate().cancel();
+        if (!animate || Anim.off(this)) {
+            dockCard.setTranslationY(show ? 0 : hidden);
+            dockCard.setAlpha(show ? 1f : 0f);
+            if (homeBar != null) homeBar.setAlpha(show ? 0f : 1f);
+        } else if (show) {
+            dockCard.setTranslationY(hidden);
+            dockCard.setAlpha(0f);
+            dockCard.animate().translationY(0).alpha(1f)
+                    .setDuration(Anim.dur(this, 300)).setInterpolator(Anim.DECEL).start();
+            if (homeBar != null) homeBar.animate().alpha(0f).setDuration(140).start();
+        } else {
+            dockCard.animate().translationY(hidden).alpha(0f)
+                    .setDuration(Anim.dur(this, 220)).setInterpolator(Anim.ACCEL).start();
+            if (homeBar != null) homeBar.animate().alpha(1f).setDuration(160).start();
+        }
+    }
+
+    private boolean inDock(MotionEvent ev) {
+        if (dockCard == null || !dockShown) return false;
+        int[] loc = new int[2];
+        dockCard.getLocationOnScreen(loc);
+        float rx = ev.getRawX();
+        float ry = ev.getRawY();
+        return rx >= loc[0] && rx < loc[0] + dockCard.getWidth()
+                && ry >= loc[1] && ry < loc[1] + dockCard.getHeight();
     }
 
     private View dockCard;
+    private boolean dockShown = false;
+    private boolean downBar = false;
 
     private void buildDock() {
         String[] labels = {"设置", "应用列表", "中国移动", "联系人"};
@@ -528,6 +656,7 @@ public class HomeActivity extends Activity {
         }), new LinearLayout.LayoutParams(Ui.dp(this, 56), Ui.dp(this, 56)));
 
         TextView title = Ui.tv(this, "联系人", 40, colorInk, true);
+        Theme.titleShadow(title);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
         tlp.leftMargin = Ui.dp(this, 18);
         header.addView(title, tlp);
@@ -563,7 +692,7 @@ public class HomeActivity extends Activity {
 
     private View backButton(View.OnClickListener l) {
         FrameLayout box = new FrameLayout(this);
-        Glass.apply(box, 20, Theme.glassTintStrong());
+        Glass.apply(box, 20, Theme.backTint());
         ImageView arrow = new ImageView(this);
         arrow.setImageResource(R.drawable.ic_arrow_back);
         arrow.setColorFilter(colorPanelInk);
@@ -665,7 +794,7 @@ public class HomeActivity extends Activity {
 
         TextView plus = Ui.tv(this, "+", 56, Theme.cardInk(), true);
         plus.setGravity(Gravity.CENTER);
-        plus.setBackground(Ui.circle(this, Theme.dark ? 0x26FFFFFF : 0x40FFFFFF));
+        plus.setBackground(Ui.circle(this, Theme.avatarTint()));
         card.addView(plus, new LinearLayout.LayoutParams(Ui.dp(this, 86), Ui.dp(this, 86)));
 
         TextView name = Ui.tv(this, "添加联系人", 26, Theme.cardInk(), true);
@@ -861,13 +990,13 @@ public class HomeActivity extends Activity {
         String label = c.label();
         TextView av = Ui.tv(this, label, Ui.nameSize(label, 42), Theme.cardInk(), true);
         av.setGravity(Gravity.CENTER);
-        av.setBackground(Ui.circle(this, Theme.dark ? 0x26FFFFFF : 0x40FFFFFF));
-        av.setShadowLayer(Ui.dp(this, 7), 0, Ui.dp(this, 1), 0x99000000);
+        av.setBackground(Ui.circle(this, Theme.avatarTint()));
+        Theme.setShadow(av, 7, 1, 0x99000000);
         card.addView(av, new LinearLayout.LayoutParams(Ui.dp(this, 86), Ui.dp(this, 86)));
 
         TextView name = Ui.tv(this, label, 28, colorCardInk, true);
         name.setGravity(Gravity.CENTER);
-        name.setShadowLayer(Ui.dp(this, 8), 0, Ui.dp(this, 1), 0x99000000);
+        Theme.setShadow(name, 8, 1, 0x99000000);
         name.setMaxLines(1);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-1, -2);
@@ -876,7 +1005,7 @@ public class HomeActivity extends Activity {
 
         TextView num = Ui.tv(this, c.number, 21, colorCardSoft, false);
         num.setGravity(Gravity.CENTER);
-        num.setShadowLayer(Ui.dp(this, 7), 0, Ui.dp(this, 1), 0x99000000);
+        Theme.setShadow(num, 7, 1, 0x99000000);
         num.setMaxLines(1);
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-1, -2);
         plp.topMargin = Ui.dp(this, 5);
@@ -919,12 +1048,13 @@ public class HomeActivity extends Activity {
         }), new LinearLayout.LayoutParams(Ui.dp(this, 56), Ui.dp(this, 56)));
 
         TextView title = Ui.tv(this, "拨号", 34, colorInk, true);
+        Theme.titleShadow(title);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
         tlp.leftMargin = Ui.dp(this, 18);
         header.addView(title, tlp);
 
         dialNumber = Ui.tv(this, "", 40, 0xFF17231F, true);
-        dialNumber.setShadowLayer(Ui.dp(this, 8), 0, Ui.dp(this, 1), 0x99000000);
+        Theme.setShadow(dialNumber, 8, 1, 0x99000000);
         dialNumber.setGravity(Gravity.CENTER);
         dialNumber.setSingleLine(true);
         dialNumber.setLetterSpacing(0.04f);
@@ -1098,45 +1228,33 @@ public class HomeActivity extends Activity {
 
     // ---------------------------------------------------------- page switching
 
-    /** Home leaves: the dock drops off the bottom, the info column flies up. */
+    /** Home leaves: the info column flies up; the dock is never left hanging around. */
     private void homeExit(boolean animate) {
+        if (dockShown) setDockShown(false, false);
         if (!animate) return;
         float h = root.getHeight() > 0 ? root.getHeight() : Ui.dp(this, 900);
         if (Anim.fine(this)) {
-            if (dockCard != null) {
-                dockCard.animate().translationY(h).alpha(0f)
-                        .setDuration(Anim.dur(this, 300)).setInterpolator(Anim.ACCEL).start();
-            }
             if (homeInfo != null) {
                 homeInfo.animate().translationY(-h * 0.55f).alpha(0f)
                         .setDuration(Anim.dur(this, 280)).setInterpolator(Anim.ACCEL).start();
             }
         } else if (!Anim.off(this)) {
-            if (dockCard != null) dockCard.animate().alpha(0f).setDuration(180).start();
             if (homeInfo != null) homeInfo.animate().alpha(0f).setDuration(180).start();
         }
     }
 
     private void homeEnter(boolean animate) {
         float h = root.getHeight() > 0 ? root.getHeight() : Ui.dp(this, 900);
+        if (dockShown) setDockShown(false, false);
         if (!animate || Anim.off(this)) {
-            if (dockCard != null) { dockCard.setTranslationY(0); dockCard.setAlpha(1f); }
             if (homeInfo != null) { homeInfo.setTranslationY(0); homeInfo.setAlpha(1f); }
             return;
-        }
-        if (dockCard != null) {
-            dockCard.setTranslationY(h);
-            dockCard.setAlpha(0f);
         }
         if (homeInfo != null) {
             homeInfo.setTranslationY(-h * 0.55f);
             homeInfo.setAlpha(0f);
         }
         int d = Anim.fine(this) ? 340 : 200;
-        if (dockCard != null) {
-            dockCard.animate().translationY(0).alpha(1f).setDuration(d)
-                    .setInterpolator(Anim.DECEL).start();
-        }
         if (homeInfo != null) {
             homeInfo.animate().translationY(0).alpha(1f).setDuration(d)
                     .setInterpolator(Anim.DECEL).start();
@@ -1217,6 +1335,11 @@ public class HomeActivity extends Activity {
             downX = ev.getX();
             downY = ev.getY();
             downTime = System.currentTimeMillis();
+            downBar = page == 0 && !dialerOpen
+                    && ev.getY() > root.getHeight() - Ui.dp(this, 96);
+            if (dockShown && page == 0 && !dialerOpen && !inDock(ev)) {
+                setDockShown(false, true);
+            }
         } else if (ev.getActionMasked() == MotionEvent.ACTION_UP && !dialerOpen) {
             float dx = ev.getX() - downX;
             float dy = ev.getY() - downY;
@@ -1229,6 +1352,10 @@ public class HomeActivity extends Activity {
                 } else if (dx > 0 && page == 1) {
                     showPage(0, true);
                 }
+            } else if (page == 0 && downBar && dy < -Ui.dp(this, 30) && !dockShown) {
+                setDockShown(true, true);
+                hideSystemBars();
+                ui.postDelayed(new Runnable() { @Override public void run() { hideSystemBars(); } }, 500);
             }
         }
         return super.dispatchTouchEvent(ev);
@@ -1284,6 +1411,7 @@ public class HomeActivity extends Activity {
         }
         refreshColors();
         applyWallpaper();
+        if (dockShown) setDockShown(false, false);
         Glass.whenReady(new Glass.Listener() {
             @Override public void onGlassReady() {
                 if (root != null) root.invalidate();
@@ -1304,11 +1432,12 @@ public class HomeActivity extends Activity {
         }
         Weather.refresh(this, new Weather.Cb() {
             @Override public void onWeather(String line1, String line2) {
-                if (weatherLine != null) weatherLine.setText(line1);
-                if (weatherSub != null) weatherSub.setText(line2);
+                applyWeather(line1, line2);
             }
         });
         updateDate();
+        ui.removeCallbacks(dateTick);
+        ui.postDelayed(dateTick, 60_000L);
         registerBattery();
         refreshBill();
         App.setBillListener(new Runnable() {
@@ -1322,15 +1451,18 @@ public class HomeActivity extends Activity {
     private void refreshBill() {
         if (billView == null) return;
         String line = Prefs.billLine(this);
-        if (line == null || line.isEmpty()) {
-            billView.setVisibility(View.GONE);
-            return;
+        if (line == null) line = "";
+        String label = "话费余额";
+        String num = "";
+        if (!line.isEmpty()) {
+            if (line.contains("本月已用")) label = "本月已用";
+            else if (!line.contains("余额")) label = "话费";
+            java.util.regex.Matcher m = java.util.regex.Pattern
+                    .compile("[0-9]+(?:\\.[0-9]+)?").matcher(line);
+            if (m.find()) num = m.group();
         }
-        billView.setVisibility(View.VISIBLE);
         String note = Prefs.billDelta(this) ? Prefs.billNote(this) : "";
         long now = System.currentTimeMillis();
-        android.util.Log.i("EldenBill", "refreshBill note=" + note + " seen=" + Prefs.billNoteSeen(this)
-                + " age=" + (now - Prefs.billNoteTs(this)));
         if (note != null && !note.isEmpty()) {
             if (!Prefs.billNoteSeen(this)) {
                 Prefs.setBillNoteSeen(this, true);
@@ -1340,30 +1472,40 @@ public class HomeActivity extends Activity {
             }
         }
         long age = Math.max(0, now - Prefs.billNoteTs(this));
-        if (note != null && !note.isEmpty() && age < 10_000L) {
-            billView.setText(line);
-            if (billNoteView != null) {
-                billNoteView.setText(note);
-                billNoteView.setVisibility(View.VISIBLE);
+        boolean showNote = note != null && !note.isEmpty() && age < 10_000L;
+        if (billLabel != null) billLabel.setText(label);
+        if (num.isEmpty()) {
+            billView.setText("—");
+            billView.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(this, 22));
+        } else {
+            android.text.SpannableString span = new android.text.SpannableString(num + "元");
+            span.setSpan(new android.text.style.RelativeSizeSpan(0.58f), num.length(), num.length() + 1, 0);
+            billView.setText(span);
+            billView.setTextSize(TypedValue.COMPLEX_UNIT_PX, Ui.dp(this, num.length() > 5 ? 17 : 21));
+        }
+        if (billSub != null) {
+            if (showNote) {
+                billSub.setText(note);
+                billSub.setVisibility(View.VISIBLE);
+            } else {
+                billSub.setVisibility(View.GONE);
             }
-            if (billNoteHandler == null) {
-                billNoteHandler = new Handler(getMainLooper());
-            }
-            billNoteHandler.removeCallbacksAndMessages(null);
+        }
+        if (billNoteHandler == null) billNoteHandler = new Handler(getMainLooper());
+        billNoteHandler.removeCallbacksAndMessages(null);
+        if (showNote) {
             billNoteHandler.postDelayed(new Runnable() {
                 @Override public void run() {
                     refreshBill();
                 }
             }, 10_000L - age);
-        } else {
-            billView.setText(line);
-            if (billNoteView != null) billNoteView.setVisibility(View.GONE);
         }
     }
 
     @Override
     protected void onPause() {
         super.onPause();
+        ui.removeCallbacks(dateTick);
         App.setBillListener(null);
         if (batteryRx != null) {
             try {
@@ -1389,11 +1531,8 @@ public class HomeActivity extends Activity {
                 if (level >= 0 && scale > 0) {
                     int pct = level * 100 / scale;
                     int plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
-                    if (batteryView != null) {
-                        batteryView.setText(plugged != 0
-                                ? "电量 " + pct + "% 充电中"
-                                : "电量 " + pct + "%");
-                    }
+                    if (batteryView != null) batteryView.setText(pct + "%");
+                    if (batterySub != null) batterySub.setText(plugged != 0 ? "充电中" : "");
                 }
             }
         };
@@ -1403,8 +1542,31 @@ public class HomeActivity extends Activity {
 
     private void updateDate() {
         if (dateView == null) return;
-        SimpleDateFormat f = new SimpleDateFormat("M月d日 EEEE", Locale.CHINA);
-        dateView.setText(f.format(new Date()));
+        Date now = new Date();
+        SimpleDateFormat f = new SimpleDateFormat("M月d日 EEE", Locale.CHINA);
+        String lunar = Lunar.label(now);
+        dateView.setText(f.format(now) + (lunar.isEmpty() ? "" : " · " + lunar));
+    }
+
+    /** Splits "汉中 · 汉台   0°   小雪" / "今日 1°~4°  空气良" into the two small cards' lines. */
+    private void applyWeather(String line1, String line2) {
+        if (weatherBig == null) return;
+        String city = "";
+        String big = "";
+        if (line1 != null) {
+            int deg = line1.indexOf('°');
+            if (deg > 0) {
+                int i = deg;
+                while (i > 0 && (Character.isDigit(line1.charAt(i - 1)) || line1.charAt(i - 1) == '-')) i--;
+                city = line1.substring(0, i).trim();
+                big = line1.substring(i).trim().replaceAll("\\s+", " ");
+            } else {
+                big = line1.trim();
+            }
+        }
+        weatherCity.setText(city.isEmpty() ? "天气" : city);
+        weatherBig.setText(big.isEmpty() ? "--°" : big);
+        weatherSub.setText(line2 == null ? "" : line2.replace("  ", "\n").trim());
     }
 
     private void checkLauncher() {

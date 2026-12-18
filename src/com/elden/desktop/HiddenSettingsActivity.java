@@ -43,7 +43,7 @@ public class HiddenSettingsActivity extends Activity {
         col.addView(header, new LinearLayout.LayoutParams(-1, -2));
 
         FrameLayout back = new FrameLayout(this);
-        Glass.apply(back, 18, Theme.glassTintStrong());
+        Glass.apply(back, 18, Theme.backTint());
         ImageView arrow = new ImageView(this);
         arrow.setImageResource(R.drawable.ic_arrow_back);
         arrow.setColorFilter(Theme.pageInk());
@@ -56,6 +56,7 @@ public class HiddenSettingsActivity extends Activity {
         header.addView(back, new LinearLayout.LayoutParams(Ui.dp(this, 60), Ui.dp(this, 60)));
 
         TextView title = Ui.tv(this, "设置", 40, Theme.pageInk(), true);
+        Theme.titleShadow(title);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
         tlp.leftMargin = Ui.dp(this, 16);
         header.addView(title, tlp);

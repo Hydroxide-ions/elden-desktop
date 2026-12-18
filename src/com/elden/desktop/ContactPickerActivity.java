@@ -49,7 +49,7 @@ public class ContactPickerActivity extends Activity {
         col.addView(header, new LinearLayout.LayoutParams(-1, -2));
 
         FrameLayout back = new FrameLayout(this);
-        back.setBackground(Ui.shape(this, Theme.cardFallback(), 18));
+        back.setBackground(Ui.shape(this, Theme.backTint(), 18));
         ImageView arrow = new ImageView(this);
         arrow.setImageResource(R.drawable.ic_arrow_back);
         arrow.setColorFilter(Theme.pageInk());
@@ -62,6 +62,7 @@ public class ContactPickerActivity extends Activity {
         header.addView(back, new LinearLayout.LayoutParams(Ui.dp(this, 60), Ui.dp(this, 60)));
 
         TextView title = Ui.tv(this, "选择联系人", 32, Theme.pageInk(), true);
+        Theme.titleShadow(title);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
         tlp.leftMargin = Ui.dp(this, 16);
         header.addView(title, tlp);
@@ -195,11 +196,11 @@ public class ContactPickerActivity extends Activity {
                 row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1f));
 
                 name = Ui.tv(ContactPickerActivity.this, "", 28, Theme.cardInk(), true);
-                name.setShadowLayer(Ui.dp(ContactPickerActivity.this, 8), 0, Ui.dp(ContactPickerActivity.this, 1), 0x99000000);
+                Theme.setShadow(name, 8, 1, 0x99000000);
                 texts.addView(name, new LinearLayout.LayoutParams(-1, -2));
 
                 number = Ui.tv(ContactPickerActivity.this, "", 20, Theme.cardInkSoft(), false);
-                number.setShadowLayer(Ui.dp(ContactPickerActivity.this, 7), 0, Ui.dp(ContactPickerActivity.this, 1), 0x99000000);
+                Theme.setShadow(number, 7, 1, 0x99000000);
                 LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-1, -2);
                 nlp.topMargin = Ui.dp(ContactPickerActivity.this, 4);
                 texts.addView(number, nlp);

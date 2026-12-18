@@ -53,7 +53,7 @@ public class AppListActivity extends Activity {
         col.addView(header, new LinearLayout.LayoutParams(-1, -2));
 
         FrameLayout back = new FrameLayout(this);
-        back.setBackground(Ui.shape(this, Theme.cardFallback(), 20));
+        back.setBackground(Ui.shape(this, Theme.backTint(), 20));
         ImageView arrow = new ImageView(this);
         arrow.setImageResource(R.drawable.ic_arrow_back);
         arrow.setColorFilter(Theme.pageInk());
@@ -66,6 +66,7 @@ public class AppListActivity extends Activity {
         header.addView(back, new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 64)));
 
         TextView title = Ui.tv(this, "应用", 40, Theme.pageInk(), true);
+        Theme.titleShadow(title);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-2, -2);
         tlp.leftMargin = Ui.dp(this, 18);
         header.addView(title, tlp);

@@ -2,6 +2,7 @@ package com.elden.desktop;
 
 import android.content.Context;
 import android.content.res.Configuration;
+import android.widget.TextView;
 
 import java.util.Calendar;
 
@@ -73,12 +74,12 @@ final class Theme {
 
     /** Cards / dock: translucent white. */
     static int glassTint() {
-        return dark ? 0x40FFFFFF : 0x8CFFFFFF;
+        return dark ? 0x40FFFFFF : 0x73FFFFFF;
     }
 
     /** Bigger surfaces (dialer sheet, detail sheet, buttons): a bit more opaque. */
     static int glassTintStrong() {
-        return dark ? 0x73FFFFFF : 0x9EFFFFFF;
+        return dark ? 0x73FFFFFF : 0x85FFFFFF;
     }
 
     static int glassBorder() {
@@ -87,7 +88,54 @@ final class Theme {
 
     /** Solid fallback if the blurred bitmap cannot be built. */
     static int cardFallback() {
-        return dark ? 0x2E000000 : 0x33FFFFFF;
+        return dark ? 0x2E000000 : 0x40FFFFFF;
+    }
+
+    /** Avatar circle tint: the light theme needs a bit more body behind white initials. */
+    static int avatarTint() {
+        return dark ? 0x26FFFFFF : 0x3DFFFFFF;
+    }
+
+    /** Text shadow colour: heavier in light mode only; dark mode is left exactly as designed. */
+    static int shadow(int base) {
+        if (dark) return base;
+        int a = (base >>> 24) & 0xFF;
+        int na = a + Math.round((255 - a) * 0.45f);
+        return (na << 24) | (base & 0x00FFFFFF);
+    }
+
+    /** Shadow radius in pixels. Light mode gets a tighter, crisper halo so white text stays readable. */
+    static float shadowRadius(Context c, float dp) {
+        float den = c.getResources().getDisplayMetrics().density;
+        return den * (dark ? dp : Math.max(1.2f, dp * 0.42f));
+    }
+
+    /** Applies a shadow and pads the view by the blur radius so the shadow is not clipped. */
+    static void setShadow(TextView tv, float radiusDp, float dyDp, int base) {
+        float r = shadowRadius(tv.getContext(), radiusDp);
+        float d = shadowDy(tv.getContext(), dyDp);
+        tv.setShadowLayer(r, 0, d, shadow(base));
+        if (dark) return;
+        int pad = (int) Math.ceil(r);
+        tv.setPadding(tv.getPaddingLeft() + pad, tv.getPaddingTop() + pad,
+                tv.getPaddingRight() + pad, tv.getPaddingBottom() + pad);
+    }
+
+    /** Shadow vertical offset in pixels. */
+    static float shadowDy(Context c, float dp) {
+        float den = c.getResources().getDisplayMetrics().density;
+        return den * (dark ? dp : Math.max(0.8f, dp * 1.25f));
+    }
+
+    /** Surface behind the round back button: light mode darkens it so the white arrow is legible. */
+    static int backTint() {
+        return dark ? 0x73FFFFFF : 0x33000000;
+    }
+
+    /** Light mode only: a soft shadow under page titles that sit on the translucent panel. */
+    static void titleShadow(TextView tv) {
+        if (dark) return;
+        setShadow(tv, 9, 1, 0x66000000);
     }
 
     /** Scrim drawn over the wallpaper so text always has contrast. */
